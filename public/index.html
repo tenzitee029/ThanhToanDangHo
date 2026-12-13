@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Nợ Nhóm - Thông Minh & Tiện Lợi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('trips')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+            <i class="fa-solid fa-receipt text-lg"></i>
+          </div>
+          <div>
+            <span class="text-xl font-bold bg-gradient-to-r from-indigo-700 to-violet-700 bg-clip-text text-transparent">SplitGroup</span>
+            <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 ml-1.5 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-200">Quản lý nợ</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex items-center space-x-1 sm:space-x-2">
+          <button id="tab-btn-trips" onclick="switchTab('trips')" class="nav-tab active px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Chuyến đi & Nợ</span>
+          </button>
+          <button id="tab-btn-stats" onclick="switchTab('stats')" class="nav-tab px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigo-600 transition flex items-center space-x-2">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Thống kê & Bù trừ</span>
+          </button>
+          <button id="tab-btn-members" onclick="switchTab('members')" class="nav-tab px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigo-600 transition flex items-center space-x-2">
+            <i class="fa-solid fa-users"></i>
+            <span>Thành viên</span>
+          </button>
+        </div>
+
+        <!-- Action Button -->
+        <div class="flex items-center space-x-2">
+          <button onclick="openNewTripModal()" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 hover:shadow-lg transition transform active:scale-95">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline">Tạo chuyến đi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: CHUYẾN ĐI & DANH SÁCH NỢ ==================== -->
+    <div id="tab-content-trips" class="tab-pane active space-y-6">
+
+      <!-- QUICK STATS SUMMARY BAR -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-money-bill-wave"></i>
+          </div>
+          <div class="truncate">
+            <p class="text-xs font-medium text-slate-500">Tổng chi tiêu</p>
+            <h4 id="quick-total-spending" class="text-base sm:text-lg font-bold text-slate-800">0 đ</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="truncate">
+            <p class="text-xs font-medium text-slate-500">Nợ chưa thu</p>
+            <h4 id="quick-unpaid-debt" class="text-base sm:text-lg font-bold text-amber-600">0 đ</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="truncate">
+            <p class="text-xs font-medium text-slate-500">Đã thanh toán</p>
+            <h4 id="quick-paid-debt" class="text-base sm:text-lg font-bold text-emerald-600">0 đ</h4>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <div class="truncate">
+            <p class="text-xs font-medium text-slate-500">Số chuyến đi</p>
+            <h4 id="quick-trips-count" class="text-base sm:text-lg font-bold text-slate-800">0</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER & SEARCH CONTROLS -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          
+          <!-- Search input -->
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="filter-search" oninput="debounceFilter()" placeholder="Tìm kiếm tên chuyến đi hoặc người trả..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+          </div>
+
+          <!-- Quick Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Category Filter -->
+            <select id="filter-category" onchange="applyFilters()" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="all">Tất cả phân loại</option>
+              <option value="Ăn uống">🍲 Ăn uống</option>
+              <option value="Du lịch">🏖️ Du lịch</option>
+              <option value="Cà phê & Trà sữa">☕ Cà phê & Trà</option>
+              <option value="Tiệc tùng / Nhậu">🍻 Tiệc tùng / Nhậu</option>
+              <option value="Giải trí / Xem phim">🎬 Giải trí</option>
+              <option value="Mua sắm">🛍️ Mua sắm</option>
+              <option value="Khác">🏷️ Khác</option>
+            </select>
+
+            <!-- Person Filter -->
+            <select id="filter-person" onchange="applyFilters()" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="all">Tất cả người</option>
+            </select>
+
+            <!-- Status Filter -->
+            <select id="filter-status" onchange="applyFilters()" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="all">Tất cả trạng thái nợ</option>
+              <option value="unpaid">⏳ Còn người chưa trả</option>
+              <option value="paid">✅ Đã trả hết</option>
+            </select>
+
+            <!-- Toggle Date Range -->
+            <button type="button" onclick="toggleDateFilter()" id="btn-toggle-date-filter" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition flex items-center space-x-1.5">
+              <i class="fa-regular fa-calendar"></i>
+              <span>Lọc ngày</span>
+            </button>
+
+            <!-- Reset Filters -->
+            <button type="button" onclick="resetFilters()" class="text-xs sm:text-sm px-3 py-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Đặt lại bộ lọc">
+              <i class="fa-solid fa-arrow-rotate-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Date Range Filter Section (Collapsible) -->
+        <div id="date-filter-section" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <div class="flex items-center space-x-2">
+            <span class="text-slate-500">Từ ngày:</span>
+            <input type="date" id="filter-from-date" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700">
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-slate-500">Đến ngày:</span>
+            <input type="date" id="filter-to-date" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700">
+          </div>
+          <div class="flex items-center space-x-1 text-xs">
+            <button onclick="setFilterQuickDate('this-month')" class="px-2 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded">Tháng này</button>
+            <button onclick="setFilterQuickDate('last-30')" class="px-2 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded">30 ngày qua</button>
+            <button onclick="setFilterQuickDate('this-year')" class="px-2 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded">Năm nay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIPS LIST CONTAINER -->
+      <div id="trips-container" class="space-y-4">
+        <!-- Loading state -->
+        <div class="text-center py-12">
+          <i class="fa-solid fa-spinner fa-spin text-3xl text-indigo-500"></i>
+          <p class="mt-2 text-sm text-slate-500">Đang tải danh sách chuyến đi...</p>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-12 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-regular fa-folder-open"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">Không tìm thấy chuyến đi nào</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-6">Chưa có chuyến đi nào phù hợp với bộ lọc hiện tại, hoặc bạn chưa tạo chuyến đi nào.</p>
+        <button onclick="openNewTripModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-plus mr-1.5"></i> Tạo chuyến đi đầu tiên
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 2: THỐNG KÊ & BÙ TRỪ NỢ ==================== -->
+    <div id="tab-content-stats" class="tab-pane hidden space-y-6">
+
+      <!-- SMART DEBT SETTLEMENT CARD (BÙ TRỪ NỢ THÔNG MINH) -->
+      <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-950/20 relative overflow-hidden">
+        <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-indigo-700/60 pb-5">
+            <div>
+              <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 mb-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Thuật toán tối ưu hóa nợ</span>
+              </span>
+              <h2 class="text-2xl font-extrabold tracking-tight">Gợi Ý Thanh Toán Tối Ưu</h2>
+              <p class="text-indigo-200 text-sm mt-1">Rút gọn toàn bộ nợ chéo trong nhóm với số lượt chuyển khoản ít nhất có thể.</p>
+            </div>
+            <button onclick="loadStatistics()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold transition border border-white/20 flex items-center space-x-2">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Cập nhật</span>
+            </button>
+          </div>
+
+          <!-- Simplified transactions grid -->
+          <div id="simplified-settlements-list" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <!-- Dynamic items rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- DIRECT PAIR DEBTS & NET BALANCES SECTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Bảng nợ bù trừ trực tiếp từng cặp -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+              <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-arrows-split-up-and-left"></i>
+              </span>
+              <span>Nợ thực tế từng cặp (Đã bù trừ qua lại)</span>
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500">Nếu A nợ B 100k và B nợ A 40k, hệ thống tính thực tế A chỉ nợ B 60k.</p>
+          <div id="direct-pair-debts-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto space-y-1">
+            <!-- Dynamic items -->
+          </div>
+        </div>
+
+        <!-- Biểu đồ chi tiêu theo phân loại -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-chart-pie"></i>
+            </span>
+            <span>Chi tiêu theo phân loại</span>
+          </h3>
+          <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="w-44 h-44 relative">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div id="category-breakdown-list" class="flex-1 w-full space-y-2 text-xs sm:text-sm">
+              <!-- Dynamic category bars -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BẢNG TỔNG HỢP CHI TIÊU & SỐ DƯ TỪNG THÀNH VIÊN -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Thống kê theo từng thành viên</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Số dư ròng (+ là đang cho vay nhiều hơn, - là đang nợ nhiều hơn)</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200/80">
+              <tr>
+                <th class="px-6 py-3.5 font-semibold">Thành viên</th>
+                <th class="px-6 py-3.5 font-semibold text-right">Đã chi trả trước</th>
+                <th class="px-6 py-3.5 font-semibold text-right">Đang nợ người khác</th>
+                <th class="px-6 py-3.5 font-semibold text-right">Người khác còn nợ</th>
+                <th class="px-6 py-3.5 font-semibold text-right">Số dư ròng (Net)</th>
+              </tr>
+            </thead>
+            <tbody id="member-stats-tbody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 3: QUẢN LÝ THÀNH VIÊN ==================== -->
+    <div id="tab-content-members" class="tab-pane hidden space-y-6 max-w-3xl mx-auto">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Danh sách thành viên cố định của nhóm</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Những người này sẽ luôn xuất hiện để bạn chọn khi tạo chuyến đi. 
+            Nếu có bạn bè đi chơi đột xuất 1 lần, bạn có thể bấm <strong>"Thêm người ngoài"</strong> ngay trong form tạo chuyến đi mà không cần lưu vào đây.
+          </p>
+        </div>
+
+        <!-- Add member form -->
+        <form id="form-add-member" onsubmit="handleAddMember(event)" class="flex gap-2">
+          <input type="text" id="input-new-member-name" placeholder="Nhập tên thành viên mới (vd: Tuấn, Mai, Linh...)" required class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm flex items-center space-x-1.5 shrink-0">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Thêm</span>
+          </button>
+        </form>
+
+        <!-- Members list -->
+        <div id="members-list-container" class="divide-y divide-slate-100">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MODAL: TẠO CHUYẾN ĐI MỚI ==================== -->
+  <div id="modal-new-trip" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden transition-opacity overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-100 my-8 overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-indigo-700 to-violet-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold">Thêm Chuyến Đi / Chi Tiêu Mới</h3>
+            <p class="text-xs text-indigo-100">Nhập thông tin và chọn cách chia tiền linh hoạt</p>
+          </div>
+        </div>
+        <button onclick="closeNewTripModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <form id="form-new-trip" onsubmit="handleCreateTrip(event)" class="space-y-6">
+
+          <!-- 1. THÔNG TIN CƠ BẢN -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Ngày đi chơi -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Ngày đi chơi *</label>
+              <input type="date" id="trip-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            </div>
+
+            <!-- Phân loại -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phân loại *</label>
+              <select id="trip-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                <option value="Ăn uống">🍲 Ăn uống</option>
+                <option value="Du lịch">🏖️ Du lịch</option>
+                <option value="Cà phê & Trà sữa">☕ Cà phê & Trà sữa</option>
+                <option value="Tiệc tùng / Nhậu">🍻 Tiệc tùng / Nhậu</option>
+                <option value="Giải trí / Xem phim">🎬 Giải trí / Xem phim</option>
+                <option value="Mua sắm">🛍️ Mua sắm</option>
+                <option value="Khác">🏷️ Khác</option>
+              </select>
+            </div>
+
+            <!-- Tên chuyến đi -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tên chuyến đi / Khoản chi *</label>
+              <input type="text" id="trip-name" placeholder="Ví dụ: Ăn lẩu Haidilao, Đi Vũng Tàu 2N1Đ, Cafe Highland..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            </div>
+
+            <!-- Tổng số tiền -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tổng số tiền (VND) *</label>
+              <div class="relative">
+                <input type="text" id="trip-amount" oninput="handleAmountInput(this)" placeholder="Ví dụ: 350.000" required class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-base font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">đ</span>
+              </div>
+              <p id="trip-amount-words" class="text-xs text-indigo-600 mt-1 italic font-medium"></p>
+            </div>
+
+            <!-- Người đứng ra trả tiền (Chủ nợ) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Người trả tiền (Chủ nợ) *</label>
+              <select id="trip-payer" required onchange="onPayerChanged()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+          </div>
+
+          <!-- 2. DANH SÁCH NGƯỜI THAM GIA & THÊM NGƯỜI NGOÀI -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-slate-800">Những người tham gia hôm nay *</h4>
+                <p class="text-xs text-slate-500">Chọn những người trong nhóm và thêm khách ngoài nếu có</p>
+              </div>
+              <!-- Nút Thêm Người Ngoài -->
+              <button type="button" onclick="showAddGuestInput()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold text-xs transition">
+                <i class="fa-solid fa-user-tag"></i>
+                <span>+ Thêm người ngoài (Khách)</span>
+              </button>
+            </div>
+
+            <!-- Guest Input Popover (Hidden by default) -->
+            <div id="guest-input-box" class="hidden p-3 bg-amber-50 rounded-xl border border-amber-200 flex items-center gap-2">
+              <input type="text" id="input-guest-name" placeholder="Nhập tên người ngoài (vd: Khách Tuấn)..." class="flex-1 px-3 py-1.5 rounded-lg border border-amber-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button type="button" onclick="confirmAddGuest()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">Thêm</button>
+              <button type="button" onclick="hideAddGuestInput()" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Checkbox Participants List -->
+            <div id="trip-participants-checkboxes" class="flex flex-wrap gap-2 pt-1">
+              <!-- Checkboxes generated dynamically -->
+            </div>
+          </div>
+
+          <!-- 3. CÁCH CHIA TIỀN (SPLIT METHODS) -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-slate-800">Cách chia tiền</h4>
+                <p class="text-xs text-slate-500">Hỗ trợ chia đều, chọn người hoặc kết hợp nhiều hình thức/cụm</p>
+              </div>
+            </div>
+
+            <!-- Split Mode Tabs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+              <button type="button" onclick="setSplitMode('equal_all')" id="btn-split-equal-all" class="split-tab active py-2 px-2 rounded-xl text-xs font-semibold text-center transition">
+                Chia đều tất cả
+              </button>
+              <button type="button" onclick="setSplitMode('equal_selected')" id="btn-split-equal-selected" class="split-tab py-2 px-2 rounded-xl text-xs font-semibold text-center transition">
+                Chia người được chọn
+              </button>
+              <button type="button" onclick="setSplitMode('custom_amounts')" id="btn-split-custom" class="split-tab py-2 px-2 rounded-xl text-xs font-semibold text-center transition">
+                Nhập riêng từng người
+              </button>
+              <button type="button" onclick="setSplitMode('multi_rule')" id="btn-split-multi" class="split-tab py-2 px-2 rounded-xl text-xs font-semibold text-center transition">
+                Nhiều cụm kết hợp 🔥
+              </button>
+            </div>
+
+            <!-- Mode 1: Equal All Content -->
+            <div id="split-view-equal-all" class="split-view p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 text-xs sm:text-sm text-indigo-900">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-circle-info text-indigo-600"></i>
+                <span id="equal-all-description">Tổng tiền sẽ được chia đều cho tất cả người tham gia.</span>
+              </div>
+            </div>
+
+            <!-- Mode 2: Equal Selected Content -->
+            <div id="split-view-equal-selected" class="split-view hidden p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <p class="text-xs font-semibold text-slate-600">Chọn những người cùng chia khoản tiền này:</p>
+              <div id="equal-selected-checkboxes" class="flex flex-wrap gap-2">
+                <!-- Checkboxes populated by JS -->
+              </div>
+            </div>
+
+            <!-- Mode 3: Custom Amounts Content -->
+            <div id="split-view-custom-amounts" class="split-view hidden p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-600">Nhập số tiền tương ứng cho mỗi người:</p>
+                <button type="button" onclick="autoFillRemainingCustom()" class="text-xs text-indigo-600 hover:underline font-semibold">Tự điền số còn lại</button>
+              </div>
+              <div id="custom-amounts-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <!-- Dynamic input per person -->
+              </div>
+            </div>
+
+            <!-- Mode 4: Multi-Rule Content (Chia nhiều hình thức/cụm) -->
+            <div id="split-view-multi-rule" class="split-view hidden p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Các cụm chia tiền linh hoạt</h5>
+                  <p class="text-xs text-slate-500">Ví dụ: Bạn A 50k, rồi cụm 3 bạn khác chia 60k, phần còn lại chia đều...</p>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                  <button type="button" onclick="addMultiRule('single')" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-semibold text-slate-700 transition">
+                    + Cụm 1 người
+                  </button>
+                  <button type="button" onclick="addMultiRule('group_equal')" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-semibold text-slate-700 transition">
+                    + Cụm nhiều người
+                  </button>
+                  <button type="button" onclick="addMultiRule('remainder_equal')" class="px-2.5 py-1.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg text-xs font-semibold text-indigo-700 transition">
+                    + Chia phần còn lại
+                  </button>
+                </div>
+              </div>
+
+              <!-- Rules list container -->
+              <div id="multi-rules-container" class="space-y-3">
+                <!-- Rendered rules -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ALLOCATION STATUS & REALTIME PREVIEW BAR -->
+          <div id="allocation-status-bar" class="p-4 rounded-2xl border transition-all">
+            <!-- Rendered by updatePreview() -->
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ghi chú (tùy chọn)</label>
+            <input type="text" id="trip-notes" placeholder="Ghi chú thêm về chuyến đi..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm">
+          </div>
+
+          <!-- Action buttons -->
+          <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeNewTripModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">Hủy</button>
+            <button type="submit" id="btn-submit-trip" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Lưu chuyến đi
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- JAVASCRIPT APP -->
+  <script src="app.js"></script>
+</body>
+</html>

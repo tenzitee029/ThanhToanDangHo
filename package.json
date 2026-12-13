@@ -1,0 +1,16 @@
+{
+  "name": "quan-ly-no-nhom",
+  "version": "1.0.0",
+  "description": "Webapp quản lý nợ nhóm thông minh, đa hình thức chia tiền",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}

@@ -1,0 +1,8 @@
+Hãy tạo một webapp để quản lý nợ của nhóm
+Yêu cầu:
+- Đầu vào:
+ + Ngày tháng năm đi chơi
+ + Tên chuyến đi, phân loại
+ + Chọn những người đi chơi ngày đó, nếu có người khác thì có nút để thêm người ngoài (lưu ý chỉ xuất hiện người ngoài ở chuyến đi chơi đó, không lưu vào danh sách nhóm)
+ + Tổng số tiền chi tiêu + chọn người là chủ nợ số tiền đó.
+ + Cách chia tiền: Chọn chia đều tất cả / Chia những người được chọn / Nhập tiền riêng từng người (Lưu ý: Không nhất thiết chỉ có 1 hình thức chia tiền, có thể chọn nhiều hình thức chia tiền, ví dụ: )
